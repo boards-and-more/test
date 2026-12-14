@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Produktantwort vorbereiten</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://officeapis.public.onecdn.static.microsoft/1/office.js"></script>
+  <script type="module" src="./taskpane.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">BOARDS &amp; MORE · OUTLOOK-PILOT</p>
+      <h1>Produktantwort vorbereiten</h1>
+      <p>Artikel aus der geöffneten Nachricht bestätigen und eine niederländische Antwort prüfen.</p>
+    </header>
+    <p id="mode" class="notice" hidden></p>
+    <section aria-labelledby="scan-title">
+      <h2 id="scan-title">1 · Nachricht prüfen</h2>
+      <button type="button" id="scan" disabled>Nachricht lokal prüfen</button>
+      <p id="status" role="status">Outlook wird verbunden …</p>
+    </section>
+    <section id="selection" aria-labelledby="selection-title" hidden>
+      <h2 id="selection-title">2 · Artikel bestätigen</h2>
+      <label for="article">Gefundene Artikelnummern</label>
+      <select id="article"></select>
+      <button type="button" id="confirm" disabled>Artikel bestätigen und nachschlagen</button>
+    </section>
+    <section id="preview" aria-labelledby="preview-title" hidden>
+      <h2 id="preview-title">3 · Antwort prüfen</h2>
+      <p id="source"></p>
+      <div id="reply" lang="nl"></div>
+      <label class="check" id="demo-check" hidden>
+        <input type="checkbox" id="demo-confirm"> Dies ist eine vorbereitete Testnachricht. Ich werde die Testantwort nicht versenden.
+      </label>
+      <button type="button" id="open" disabled>Editierbare Antwort in Outlook öffnen</button>
+      <p>Das Add-in ändert keine Adressierung und versendet nichts. Änderungen erst im Outlook-Antwortfenster vornehmen.</p>
+    </section>
+    <footer>Der Nachrichtentext bleibt lokal im Add-in. Eine freigegebene PIM-Abfrage erhält nur die bestätigte Artikelnummer.</footer>
+  </main>
+</body>
+</html>
