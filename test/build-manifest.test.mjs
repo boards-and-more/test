@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile, access } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildManifest, validateBaseUrl } from '../tools/build-manifest.mjs';
@@ -50,7 +50,7 @@ test('Manifest ersetzt alle Icon-, Befehls- und Aufgabenbereich-URLs und behält
   assert.deepEqual(urls, files.map(file => base + file));
   assert.equal(manifest, template.split('{{BASE_URL}}').join(base));
   assert.match(manifest, /<Id>7f2df0ed-3e4d-4413-8df6-91ab14b89541<\/Id>/u);
-  assert.match(manifest, /<Version>1\.0\.0\.1<\/Version>/u);
+  assert.match(manifest, /<Version>1\.0\.0\.2<\/Version>/u);
   assert.match(manifest, /<Permissions>ReadItem<\/Permissions>/u);
   assert.doesNotMatch(manifest, /localhost|\{\{|ReadWrite/u);
   assert.throws(() => build(template.replace('{{BASE_URL}}commands.html', 'https://other.example.com/commands.html'), base), /Platzhalter|HTTPS/u);
@@ -75,12 +75,13 @@ test('erzeugtes Manifest besteht die XML-Prüfung', async t => {
 });
 
 test('Kommandozeile schreibt bei localhost, IP oder Platzhalterdomain kein Manifest', async () => {
-  await assert.rejects(access(join(root, 'dist/manifest.xml')), 'kein vorhandenes dist/manifest.xml erwartet');
+  const existing = join(root, 'dist/manifest.xml');
+  const before = await readFile(existing, 'utf8').catch(() => null);
   for (const input of ['https://localhost:3000/', 'https://127.0.0.1/', 'https://[::1]/', 'https://addins.example.com/', 'http://x.y.de/']) {
     const run = spawnSync(process.execPath, [join(root, 'tools/build-manifest.mjs'), input], { encoding: 'utf8' });
     assert.equal(run.status, 1, input);
     assert.match(run.stderr, /FEHLER: .*\nEs wurde kein Manifest geschrieben/u);
   }
   assert.equal(spawnSync(process.execPath, [join(root, 'tools/build-manifest.mjs')]).status, 2);
-  await assert.rejects(access(join(root, 'dist/manifest.xml')));
+  assert.equal(await readFile(existing, 'utf8').catch(() => null), before, 'dist/manifest.xml darf nicht verändert werden');
 });

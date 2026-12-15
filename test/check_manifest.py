@@ -36,8 +36,10 @@ class Resources(HTMLParser):
 app = ET.parse(MANIFEST).getroot()
 assert app.tag == f'{{{NS["a"]}}}OfficeApp' and app.attrib[TYPE] == 'MailApp'
 assert UUID(app.findtext('a:Id', namespaces=NS)) == UUID('7f2df0ed-3e4d-4413-8df6-91ab14b89541')
-assert app.findtext('a:Version', namespaces=NS) == '1.0.0.1'
+assert app.findtext('a:Version', namespaces=NS) == '1.0.0.2'
 assert app.findtext('a:Permissions', namespaces=NS) == 'ReadItem'
+assert app.findtext('a:DefaultLocale', namespaces=NS) == 'en-US'
+assert app.find('a:DisplayName', NS).attrib['DefaultValue'] == 'Product Reply Assistant'
 assert app.find('a:Requirements/a:Sets/a:Set', NS).attrib == {'Name': 'Mailbox', 'MinVersion': '1.9'}
 assert app.find('a:Rule', NS).attrib == {TYPE: 'ItemIs', 'ItemType': 'Message', 'FormType': 'Read'}
 form = app.find('a:FormSettings/a:Form', NS)
@@ -59,7 +61,7 @@ resources = override.find('v:Resources', NS)
 by_id = {node.attrib['id']: node for node in resources.iter() if 'id' in node.attrib}
 assert len(by_id) == sum('id' in node.attrib for node in resources.iter())
 assert all(node.attrib['resid'] in by_id for node in override.iter() if 'resid' in node.attrib)
-assert by_id[control.find('v:Label', NS).attrib['resid']].attrib['DefaultValue'] == 'Produktantwort vorbereiten'
+assert by_id[control.find('v:Label', NS).attrib['resid']].attrib['DefaultValue'] == 'Prepare product reply'
 pane = by_id[action.find('v:SourceLocation', NS).attrib['resid']].attrib['DefaultValue']
 commands = by_id[desktop.find('v:FunctionFile', NS).attrib['resid']].attrib['DefaultValue']
 assert legacy == pane and pane.endswith('/taskpane.html'), pane
@@ -85,7 +87,10 @@ for node in app.iter():
         assert data.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('!II', data[16:24]) == (size, size), file
     elif file.suffix == '.html':
         parser = Resources()
-        parser.feed(file.read_text(encoding='utf-8'))
+        html = file.read_text(encoding='utf-8')
+        assert '<html lang="en">' in html, file
+        assert not re.search(r'<script(?![^>]*\bsrc=)|\sstyle=|\son[a-z]+=', html), f'{file}: inline script/style/handler'
+        parser.feed(html)
         assert parser.urls.count(CDN) == 1, parser.urls
         for ref in parser.urls:
             assert ref == CDN or (ref.startswith('./') and (file.parent / ref).is_file()), ref
