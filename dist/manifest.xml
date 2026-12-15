@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xsi:type="MailApp">
+  <Id>7f2df0ed-3e4d-4413-8df6-91ab14b89541</Id>
+  <Version>1.0.0.2</Version>
+  <ProviderName>Boards &amp; More – pilot</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Product Reply Assistant"/>
+  <Description DefaultValue="Finds the article number in an email, shows the product details and opens an editable reply draft. Nothing is sent automatically."/>
+  <IconUrl DefaultValue="https://boards-and-more.github.io/test/public/icons/64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://boards-and-more.github.io/test/public/icons/128.png"/>
+  <Hosts><Host Name="Mailbox"/></Hosts>
+  <Requirements><Sets><Set Name="Mailbox" MinVersion="1.9"/></Sets></Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://boards-and-more.github.io/test/public/taskpane.html"/>
+        <RequestedHeight>450</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements><bt:Sets DefaultMinVersion="1.9"><bt:Set Name="Mailbox"/></bt:Sets></Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="BNM.Pilot.Group">
+                <Label resid="Group.Label"/>
+                <Control xsi:type="Button" id="BNM.Pilot.Open">
+                  <Label resid="Button.Label"/>
+                  <Supertip><Title resid="Button.Label"/><Description resid="Button.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane"><SourceLocation resid="Taskpane.Url"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://boards-and-more.github.io/test/public/icons/16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://boards-and-more.github.io/test/public/icons/32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://boards-and-more.github.io/test/public/icons/80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://boards-and-more.github.io/test/public/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://boards-and-more.github.io/test/public/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Group.Label" DefaultValue="Product Reply"/>
+        <bt:String id="Button.Label" DefaultValue="Prepare product reply"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Button.Tip" DefaultValue="Find the article number in this email, check the product details and open a reply draft you can edit and send yourself."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
