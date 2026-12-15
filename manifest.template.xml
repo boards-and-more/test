@@ -4,11 +4,11 @@
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
            xsi:type="MailApp">
   <Id>7f2df0ed-3e4d-4413-8df6-91ab14b89541</Id>
-  <Version>1.0.0.1</Version>
-  <ProviderName>Boards &amp; More – lokaler Pilot</ProviderName>
-  <DefaultLocale>de-DE</DefaultLocale>
-  <DisplayName DefaultValue="Produktantwort vorbereiten"/>
-  <Description DefaultValue="Artikel prüfen und eine editierbare Antwort in Outlook öffnen. Kein Versand."/>
+  <Version>1.0.0.2</Version>
+  <ProviderName>Boards &amp; More – pilot</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Product Reply Assistant"/>
+  <Description DefaultValue="Finds the article number in an email, shows the product details and opens an editable reply draft. Nothing is sent automatically."/>
   <IconUrl DefaultValue="{{BASE_URL}}icons/64.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}icons/128.png"/>
   <Hosts><Host Name="Mailbox"/></Hosts>
@@ -17,7 +17,7 @@
     <Form xsi:type="ItemRead">
       <DesktopSettings>
         <SourceLocation DefaultValue="{{BASE_URL}}taskpane.html"/>
-        <RequestedHeight>350</RequestedHeight>
+        <RequestedHeight>450</RequestedHeight>
       </DesktopSettings>
     </Form>
   </FormSettings>
@@ -61,11 +61,11 @@
         <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Group.Label" DefaultValue="Produktservice"/>
-        <bt:String id="Button.Label" DefaultValue="Produktantwort vorbereiten"/>
+        <bt:String id="Group.Label" DefaultValue="Product Reply"/>
+        <bt:String id="Button.Label" DefaultValue="Prepare product reply"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Button.Tip" DefaultValue="Artikelnummer lokal prüfen und eine Antwort zur manuellen Bearbeitung öffnen."/>
+        <bt:String id="Button.Tip" DefaultValue="Find the article number in this email, check the product details and open a reply draft you can edit and send yourself."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
