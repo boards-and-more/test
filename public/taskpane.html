@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Produktantwort vorbereiten</title>
+  <title>Product Reply Assistant</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="https://officeapis.public.onecdn.static.microsoft/1/office.js"></script>
   <script type="module" src="./taskpane.mjs"></script>
@@ -12,33 +12,58 @@
 <body>
   <main>
     <header>
-      <p class="eyebrow">BOARDS &amp; MORE · OUTLOOK-PILOT</p>
-      <h1>Produktantwort vorbereiten</h1>
-      <p>Artikel aus der geöffneten Nachricht bestätigen und eine niederländische Antwort prüfen.</p>
+      <h1>Product Reply Assistant</h1>
+      <p class="lead">Finds the article number in this email, shows the product details and opens a ready-made reply for you to check and send.</p>
     </header>
-    <p id="mode" class="notice" hidden></p>
-    <section aria-labelledby="scan-title">
-      <h2 id="scan-title">1 · Nachricht prüfen</h2>
-      <button type="button" id="scan" disabled>Nachricht lokal prüfen</button>
-      <p id="status" role="status">Outlook wird verbunden …</p>
-    </section>
-    <section id="selection" aria-labelledby="selection-title" hidden>
-      <h2 id="selection-title">2 · Artikel bestätigen</h2>
-      <label for="article">Gefundene Artikelnummern</label>
-      <select id="article"></select>
-      <button type="button" id="confirm" disabled>Artikel bestätigen und nachschlagen</button>
-    </section>
-    <section id="preview" aria-labelledby="preview-title" hidden>
-      <h2 id="preview-title">3 · Antwort prüfen</h2>
-      <p id="source"></p>
-      <div id="reply" lang="nl"></div>
-      <label class="check" id="demo-check" hidden>
-        <input type="checkbox" id="demo-confirm"> Dies ist eine vorbereitete Testnachricht. Ich werde die Testantwort nicht versenden.
-      </label>
-      <button type="button" id="open" disabled>Editierbare Antwort in Outlook öffnen</button>
-      <p>Das Add-in ändert keine Adressierung und versendet nichts. Änderungen erst im Outlook-Antwortfenster vornehmen.</p>
-    </section>
-    <footer>Der Nachrichtentext bleibt lokal im Add-in. Eine freigegebene PIM-Abfrage erhält nur die bestätigte Artikelnummer.</footer>
+    <p id="mode" class="banner" hidden></p>
+    <p id="startup" class="msg msg-info" role="status">Connecting to Outlook …</p>
+
+    <ol class="steps">
+      <li class="step" id="step-1" data-state="active">
+        <div class="step-head"><span class="num" aria-hidden="true">1</span><h2>Find article number</h2></div>
+        <div class="step-body">
+          <p class="help" id="help-1">We look for a number like 12345-6789 in the open email.</p>
+          <p class="found" id="found" hidden></p>
+          <div id="pick" hidden>
+            <label for="article">Article numbers found</label>
+            <select id="article"></select>
+          </div>
+          <p class="msg" id="msg-1" role="status" aria-live="polite" hidden></p>
+          <button type="button" class="primary" id="scan" disabled>Find article number</button>
+          <button type="button" class="primary" id="use" hidden>Use this article</button>
+        </div>
+      </li>
+
+      <li class="step" id="step-2" data-state="todo">
+        <div class="step-head"><span class="num" aria-hidden="true">2</span><h2>Check product details</h2></div>
+        <div class="step-body">
+          <p class="help">Make sure the product matches what the customer asks about.</p>
+          <dl class="card" id="card" hidden>
+            <div><dt>Article</dt><dd id="p-article"></dd></div>
+            <div><dt>Product</dt><dd id="p-name"></dd></div>
+            <div><dt>Brand</dt><dd id="p-brand"></dd></div>
+            <div><dt>Category</dt><dd id="p-category"></dd></div>
+          </dl>
+          <p class="msg" id="msg-2" role="status" aria-live="polite" hidden></p>
+        </div>
+      </li>
+
+      <li class="step" id="step-3" data-state="todo">
+        <div class="step-head"><span class="num" aria-hidden="true">3</span><h2>Open reply draft</h2></div>
+        <div class="step-body">
+          <p class="help">Opens a normal Outlook reply you can edit. Nothing is sent automatically.</p>
+          <div id="reply-box" hidden>
+            <p class="label" id="reply-label">Reply text (Dutch)</p>
+            <div id="reply" lang="nl" aria-labelledby="reply-label"></div>
+          </div>
+          <p class="msg" id="msg-3" role="status" aria-live="polite" hidden></p>
+          <button type="button" class="primary" id="open" hidden disabled>Open reply draft</button>
+        </div>
+      </li>
+    </ol>
+
+    <button type="button" class="link" id="restart" hidden>Start over</button>
+    <footer>The email text stays in this panel. Nothing is sent, saved or shared.</footer>
   </main>
 </body>
 </html>

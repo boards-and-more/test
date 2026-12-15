@@ -17,7 +17,7 @@ export function isLiveConfigured(config, origin) {
 
 async function readSmallJson(response) {
   if (!/^application\/json(?:\s*;|$)/iu.test(response.headers.get('content-type') || '') ||
-      !response.body) throw new LookupError('PIM hat keine gültige JSON-Antwort geliefert.');
+      !response.body) throw new LookupError('PIM did not return a valid JSON response.');
   const reader = response.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let json = '';
@@ -29,7 +29,7 @@ async function readSmallJson(response) {
       bytes += value.byteLength;
       if (bytes > 8192) {
         void reader.cancel().catch(() => {});
-        throw new LookupError('PIM-Antwort überschreitet die zulässige Größe.');
+        throw new LookupError('PIM response exceeds the allowed size.');
       }
       json += decoder.decode(value, { stream: true });
     }
@@ -40,10 +40,10 @@ async function readSmallJson(response) {
 }
 
 export async function lookupProduct(config, origin, article, signal, fetcher = globalThis.fetch) {
-  if (!isArticle(article)) throw new LookupError('Ungültige Artikelnummer.');
-  if (signal?.aborted) throw new LookupError('Abfrage abgebrochen.');
+  if (!isArticle(article)) throw new LookupError('Invalid article number.');
+  if (signal?.aborted) throw new LookupError('Lookup cancelled.');
   if (config.mode === 'demo') return demoLookup(article);
-  if (!isLiveConfigured(config, origin)) throw new LookupError('Live-PIM ist nicht korrekt freigegeben.');
+  if (!isLiveConfigured(config, origin)) throw new LookupError('Live PIM is not correctly enabled.');
   const request = new AbortController();
   const abort = () => request.abort();
   signal?.addEventListener('abort', abort, { once: true });
@@ -57,15 +57,15 @@ export async function lookupProduct(config, origin, article, signal, fetcher = g
     });
     if (response.status === 404) return null;
     if (response.status === 401 || response.status === 403) {
-      throw new LookupError('Die Firmensitzung fehlt oder ist nicht für PIM berechtigt.');
+      throw new LookupError('You are not signed in or not allowed to use PIM.');
     }
-    if (response.status !== 200) throw new LookupError('PIM ist derzeit nicht verfügbar.');
+    if (response.status !== 200) throw new LookupError('PIM is not available right now. Please try again later.');
     const product = validateLiveProduct(await readSmallJson(response), article);
-    if (!product) throw new LookupError('PIM-Treffer ist unvollständig oder die Marke wurde nicht bestätigt.');
+    if (!product) throw new LookupError('PIM result is incomplete or the brand was not confirmed.');
     return product;
   } catch (error) {
     if (error instanceof LookupError) throw error;
-    throw new LookupError('PIM-Abfrage fehlgeschlagen oder Zeitlimit erreicht.');
+    throw new LookupError('PIM lookup failed or timed out. Please try again.');
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener('abort', abort);

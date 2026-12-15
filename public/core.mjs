@@ -3,6 +3,22 @@ export const DEMO_MARKER = 'BNM-PILOT-TEST';
 const articlePattern = /^[0-9]{5}-[0-9]{4}$/u;
 const unsafeField = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const separator = /[\s,;:!?()[\]{}"'«»“”‘’]/u;
+// Outlook often returns plain-text/Gmail bodies with leading blank lines, indentation, NBSP,
+// zero-width characters or a BOM, and may prepend an external-sender notice.
+const invisible = /[\u200B-\u200D\u2060\uFEFF\u00AD]/gu;
+const MARKER_SEARCH_LINES = 5;
+
+export function hasDemoMarker(body) {
+  if (typeof body !== 'string') return false;
+  let seen = 0;
+  for (const raw of body.split(/\r\n|\n|\r|\u2028|\u2029/u)) {
+    const line = raw.replace(invisible, '').trim();
+    if (!line) continue;
+    if (line === DEMO_MARKER) return true;
+    if (++seen >= MARKER_SEARCH_LINES) return false;
+  }
+  return false;
+}
 
 export function isArticle(value) {
   return typeof value === 'string' && value.length === 10 && articlePattern.test(value);
@@ -19,21 +35,19 @@ export function analyzeBody(body) {
         !(body[end] === '.' && (end + 1 === body.length || separator.test(body[end + 1])))) continue;
     articles.add(match[0]);
   }
-  const firstLine = body.split(/\r\n|\n|\r/u, 1)[0].replace(/^\uFEFF/u, '');
-  return { articles: [...articles], demoMarked: firstLine === DEMO_MARKER };
+  return { articles: [...articles], demoMarked: hasDemoMarker(body) };
 }
 
 export function demoLookup(articleNumber) {
   return articleNumber === DEMO_ARTICLE ? Object.freeze({
-    articleNumber, name: 'Fiktive Musterjacke Nebelsegel',
-    category: 'Fiktive Musterbekleidung', brand: 'Fiktive Marke Wolkenlot',
+    articleNumber, name: 'Demo Jacket (fictitious)',
+    category: 'Demo Apparel', brand: 'Demo Brand',
     source: 'demo',
   }) : null;
 }
 
-export function mayOpenReply(product, demoMarked, demoConfirmed) {
-  return product?.source === 'pim' ||
-    (product?.source === 'demo' && demoMarked === true && demoConfirmed === true);
+export function mayOpenReply(product, demoMarked) {
+  return product?.source === 'pim' || (product?.source === 'demo' && demoMarked === true);
 }
 
 export function validateLiveProduct(data, article) {
